@@ -11,35 +11,33 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the application's database safely without hardcoded passwords.
+     * Set ADMIN_SEED_EMAIL & ADMIN_SEED_PASSWORD (and optionally STAFF_SEED_PASSWORD)
+     * in .env before running db:seed, or use `php artisan gardencare:create-admin`.
      */
     public function run(): void
     {
-        // 1. Seed Default Administrator Accounts
-        User::updateOrCreate(
-            ['email' => 'admin@example.com'],
-            [
-                'name' => 'Admin',
-                'password' => Hash::make('admin123'),
-                'email_verified_at' => now(),
-            ]
-        );
+        // 1. Seed Administrator Account only if configured in environment (no hardcoded password)
+        $adminEmail = env('ADMIN_SEED_EMAIL');
+        $adminPassword = env('ADMIN_SEED_PASSWORD');
 
-        User::updateOrCreate(
-            ['email' => 'admin@gardencare.com'],
-            [
-                'name' => 'Admin',
-                'password' => Hash::make('admin123'),
-                'email_verified_at' => now(),
-            ]
-        );
+        if (!empty($adminEmail) && !empty($adminPassword)) {
+            $admin = User::firstOrNew(['email' => strtolower(trim($adminEmail))]);
+            $admin->name = env('ADMIN_SEED_NAME', 'System Administrator');
+            $admin->password = Hash::make($adminPassword);
+            $admin->role = User::ROLE_ADMIN;
+            $admin->email_verified_at = $admin->email_verified_at ?? now();
+            $admin->save();
+        } elseif ($this->command) {
+            $this->command->warn('Skipped admin user seed: set ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD in .env or run `php artisan gardencare:create-admin`.');
+        }
 
         // 2. Seed Gardens
         $this->call([
             GardenSeeder::class,
         ]);
 
-        // 3. Seed Realistic Maintenance Tasks linked to seeded gardens (6 active, 19 completed = 25 total)
+        // 3. Seed Realistic Maintenance Tasks linked to seeded gardens
         \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
         Maintenance::truncate();
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();

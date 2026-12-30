@@ -557,13 +557,23 @@
     </svg>
 
     <!-- Left Content -->
+    @php
+        $istHour = now('Asia/Kolkata')->hour;
+        $greeting = match (true) {
+            $istHour >= 5 && $istHour < 12 => 'Good Morning',
+            $istHour >= 12 && $istHour < 17 => 'Good Afternoon',
+            $istHour >= 17 && $istHour < 21 => 'Good Evening',
+            default => 'Good Night',
+        };
+        $adminName = auth()->user()?->name ?: 'Admin';
+    @endphp
     <div class="hero-banner-content">
         <div class="badge-welcome-back">
             WELCOME BACK 🍀
             <span class="visually-hidden">Welcome to GardenCare</span>
         </div>
         <h1 class="hero-banner-heading">
-            Good Morning, Admin!
+            {{ $greeting }}, {{ $adminName }}!
         </h1>
         <p class="hero-banner-sub">
             Manage your gardens and keep them healthy.
@@ -835,81 +845,6 @@
                 </div>
             </div>
         </div>
-
-        @if(isset($recentBookings) && $recentBookings->count() > 0)
-        <!-- Recent Customer Bookings Widget -->
-        <div class="card-dashboard-table mt-4">
-            <div class="dashboard-table-header">
-                <div>
-                    <h5 class="dashboard-table-title mb-0">Recent Customer Bookings</h5>
-                    <small class="text-muted">Inbound service booking requests submitted via website</small>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    @if(isset($pendingBookings) && $pendingBookings > 0)
-                        <span class="badge bg-warning text-dark px-2 py-1 small">{{ $pendingBookings }} Pending</span>
-                    @endif
-                    <a href="{{ route('bookings.index') }}" class="btn btn-sm btn-outline-success">View All Bookings &rarr;</a>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table-dashboard align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th class="ps-4">Ref #</th>
-                            <th>Customer</th>
-                            <th>Service</th>
-                            <th>Preferred Date</th>
-                            <th>Status</th>
-                            <th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($recentBookings as $b)
-                            <tr>
-                                <td class="ps-4 fw-bold text-muted">#BK-{{ $b->id }}</td>
-                                <td>
-                                    <div class="fw-semibold text-dark">{{ $b->customer_name }}</div>
-                                    <small class="text-muted font-monospace">{{ $b->phone_number }}</small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{{ $b->service_name }}</span>
-                                </td>
-                                <td>{{ $b->preferred_date ? $b->preferred_date->format('M d, Y') : 'N/A' }}</td>
-                                <td>
-                                    @php
-                                        $badgeBg = 'bg-secondary text-white';
-                                        $customStyle = '';
-                                        $displayStatus = $b->status_label ?? $b->status;
-                                        if ($b->status === 'Pending') {
-                                            $badgeBg = 'bg-warning text-dark';
-                                        } elseif ($b->status === 'Accepted') {
-                                            $badgeBg = 'bg-info text-dark';
-                                        } elseif (in_array($b->status, ['in_progress', 'In Progress', 'picked_up', 'Picked Up'])) {
-                                            $badgeBg = '';
-                                            $customStyle = 'background-color: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe;';
-                                            $displayStatus = 'In Progress';
-                                        } elseif ($b->status === 'Completed') {
-                                            $badgeBg = 'bg-success text-white';
-                                        } elseif ($b->status === 'Rejected') {
-                                            $badgeBg = 'bg-danger text-white';
-                                        }
-                                    @endphp
-                                    <span class="badge {{ $badgeBg }}" style="{{ $customStyle }}">
-                                        {{ $displayStatus }}
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <a href="{{ route('bookings.index', ['search' => $b->customer_name]) }}" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.78rem;">
-                                        View
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        @endif
     </div>
 
     <!-- Right Column: Garden Landscape Photo, Quote & Add Button (~32%) -->
@@ -960,4 +895,97 @@
         </div>
     </div>
 </div>
+
+@if(isset($recentBookings) && $recentBookings->count() > 0)
+<!-- ==========================================================================
+     4. FULL-WIDTH RECENT CUSTOMER BOOKINGS PANEL
+     ========================================================================== -->
+<div class="dashboard-panel-card mt-4">
+    <div class="dashboard-panel-header flex-wrap gap-2">
+        <div>
+            <h5 class="dashboard-panel-title">
+                <i class="bi bi-calendar2-check-fill"></i>
+                Recent Customer Bookings
+            </h5>
+            <small class="text-muted">Inbound service booking requests submitted via website</small>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            @if(isset($pendingBookings) && $pendingBookings > 0)
+                <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small">{{ $pendingBookings }} Pending</span>
+            @endif
+            <a href="{{ route('bookings.index') }}" class="dashboard-view-all">
+                View All Bookings <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-dashboard align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4" style="width: 90px;">Ref #</th>
+                    <th>Customer</th>
+                    <th>Services</th>
+                    <th style="width: 110px;">Amount</th>
+                    <th style="width: 140px;">Preferred Date</th>
+                    <th style="width: 130px;">Status</th>
+                    <th class="text-center" style="width: 100px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($recentBookings as $b)
+                    <tr>
+                        <td class="ps-4 fw-bold text-muted">#BK-{{ $b->id }}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ $b->customer_name }}</div>
+                            <small class="text-muted font-monospace">{{ $b->phone_number }}</small>
+                        </td>
+                        <td>
+                            @if($b->services->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach($b->services as $svc)
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{{ $svc->name }}</span>
+                                    @endforeach
+                                </div>
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{{ $b->service_name }}</span>
+                            @endif
+                        </td>
+                        <td class="fw-bold text-dark">{{ $b->formatted_total_amount }}</td>
+                        <td style="color: #5c6f63; font-size: 0.82rem;">{{ $b->preferred_date ? $b->preferred_date->format('M d, Y') : 'N/A' }}</td>
+                        <td>
+                            @php
+                                $badgeBg = 'bg-secondary text-white';
+                                $customStyle = '';
+                                $displayStatus = $b->status_label ?? $b->status;
+                                if ($b->status === 'Pending') {
+                                    $badgeBg = 'bg-warning text-dark';
+                                } elseif ($b->status === 'Accepted') {
+                                    $badgeBg = 'bg-info text-dark';
+                                } elseif (in_array($b->status, ['in_progress', 'In Progress', 'picked_up', 'Picked Up'])) {
+                                    $badgeBg = '';
+                                    $customStyle = 'background-color: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe;';
+                                    $displayStatus = 'In Progress';
+                                } elseif ($b->status === 'Completed') {
+                                    $badgeBg = 'bg-success text-white';
+                                } elseif ($b->status === 'Rejected') {
+                                    $badgeBg = 'bg-danger text-white';
+                                }
+                            @endphp
+                            <span class="badge rounded-pill px-2 py-1 {{ $badgeBg }}" style="{{ $customStyle }}">
+                                {{ $displayStatus }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ route('bookings.index', ['search' => $b->customer_name]) }}" class="btn btn-sm btn-outline-primary px-3 py-1" style="font-size: 0.78rem; border-radius: 8px;">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
 @endsection

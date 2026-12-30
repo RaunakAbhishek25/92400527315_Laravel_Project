@@ -230,6 +230,9 @@
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('pricing.index') }}" class="btn btn-sm btn-saas-green">
+                <i class="bi bi-currency-rupee me-1"></i> Manage Service Pricing
+            </a>
             <a href="{{ route('home') }}#services" target="_blank" class="btn btn-sm btn-outline-success">
                 <i class="bi bi-eye"></i> View Public Booking Form
             </a>
@@ -382,11 +385,12 @@
                     <th style="width: 60px;" class="ps-4">Ref #</th>
                     <th>Customer Name</th>
                     <th>Phone / Contact</th>
-                    <th>Requested Service</th>
+                    <th>Selected Services</th>
+                    <th>Total Amount</th>
                     <th>Preferred Date</th>
                     <th>Garden Size</th>
                     <th>Status</th>
-                    <th style="width: 160px;">Update Status</th>
+                    <th style="width: 155px;">Update Status</th>
                     <th class="text-center" style="width: 100px;">Actions</th>
                 </tr>
             </thead>
@@ -410,16 +414,50 @@
                                 <a href="tel:{{ $booking->phone_number }}" class="text-decoration-none small text-primary" title="Call">
                                     <i class="bi bi-telephone me-1"></i>Call
                                 </a>
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $booking->phone_number) }}?text={{ urlencode('Hello ' . $booking->customer_name . ', regarding your GardenCare booking #' . $booking->id . ' for ' . $booking->service_name) }}" 
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $booking->phone_number) }}?text={{ urlencode('Hello ' . $booking->customer_name . ', regarding your GardenCare booking #' . $booking->id . ' for ' . $booking->service_summary . ' (' . $booking->formatted_total_amount . ')') }}" 
                                    target="_blank" class="text-decoration-none small text-success" title="Chat on WhatsApp">
                                     <i class="bi bi-whatsapp me-1"></i>WhatsApp
                                 </a>
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
-                                {{ $booking->service_name }}
-                            </span>
+                            @if($booking->services->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-1" style="max-width: 260px;">
+                                    @foreach($booking->services as $svc)
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1" style="font-size: 0.74rem; font-weight: 600;">
+                                            {{ $svc->name }}
+                                            @if($svc->pivot && $svc->pivot->is_price_on_inspection)
+                                                <span class="text-warning-emphasis ms-1">(On Inspection)</span>
+                                            @else
+                                                <span class="text-dark ms-1">{{ \App\Models\Service::formatInr((float) ($svc->pivot->price ?? $svc->price)) }}</span>
+                                            @endif
+                                        </span>
+                                    @endforeach
+                                </div>
+                                @if($booking->services->count() > 1)
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">
+                                        <i class="bi bi-layers me-1 text-success"></i>{{ $booking->services->count() }} services bundled
+                                    </small>
+                                @endif
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                                    {{ $booking->service_name }}
+                                </span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($booking->isPendingInspection())
+                                <span class="badge bg-warning bg-opacity-25 text-dark border border-warning border-opacity-50 px-2 py-1" style="font-size: 0.76rem;">
+                                    <i class="bi bi-clipboard-check me-1"></i>Price on Inspection
+                                </span>
+                            @else
+                                <span class="fw-bold text-dark" style="font-size: 0.92rem;">{{ $booking->formatted_total_amount }}</span>
+                                @if($booking->quotation_status === \App\Models\Booking::QUOTE_QUOTED)
+                                    <small class="d-block text-success fw-semibold" style="font-size: 0.7rem;">
+                                        <i class="bi bi-patch-check-fill"></i> Custom Quote
+                                    </small>
+                                @endif
+                            @endif
                         </td>
                         <td>
                             <div class="fw-medium text-dark">
@@ -441,11 +479,16 @@
                                     <i class="bi bi-arrow-repeat"></i>
                                 @elseif($booking->status === 'Completed')
                                     <i class="bi bi-check2-circle"></i>
-                                @elseif($booking->status === 'Rejected')
+                                @elseif($booking->status === 'Cancelled' || $booking->status === 'Rejected')
                                     <i class="bi bi-x-circle"></i>
                                 @endif
                                 {{ $booking->status_label }}
                             </span>
+                            @if($booking->hasCancellationRequest())
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle d-block mt-1" style="font-size: 0.7rem;" title="{{ $booking->cancellation_reason }}">
+                                    <i class="bi bi-exclamation-circle me-1"></i>Cancel Requested
+                                </span>
+                            @endif
                         </td>
                         <td>
                             <!-- Quick Status Update Form -->
@@ -457,6 +500,7 @@
                                     <option value="Accepted" {{ $booking->status === 'Accepted' ? 'selected' : '' }}>Accepted</option>
                                     <option value="in_progress" {{ in_array($booking->status, ['in_progress', 'In Progress', 'picked_up', 'Picked Up']) ? 'selected' : '' }}>In Progress</option>
                                     <option value="Completed" {{ $booking->status === 'Completed' ? 'selected' : '' }}>Completed</option>
+                                    <option value="Cancelled" {{ $booking->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
                                     <option value="Rejected" {{ $booking->status === 'Rejected' ? 'selected' : '' }}>Rejected</option>
                                 </select>
                             </form>
@@ -464,8 +508,16 @@
                         <td class="text-center">
                             <div class="d-inline-flex gap-1 align-items-center">
                                 <!-- View Details Button -->
+                                @php
+                                    $bookingPayload = $booking->toArray();
+                                    $bookingPayload['formatted_total'] = $booking->formatted_total_amount;
+                                    $bookingPayload['total_amount_calc'] = $booking->calculated_total_amount;
+                                    $bookingPayload['is_pending_inspection'] = $booking->isPendingInspection();
+                                    $bookingPayload['formatted_garden_size'] = $booking->formatted_garden_size;
+                                    $bookingPayload['service_summary'] = $booking->service_summary;
+                                @endphp
                                 <button type="button" class="btn btn-sm btn-outline-primary" 
-                                        onclick="openBookingDetailModal({{ json_encode($booking) }})"
+                                        onclick="openBookingDetailModal({{ json_encode($bookingPayload) }})"
                                         title="View Full Booking Details">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -483,7 +535,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="p-5 text-center text-muted">
+                        <td colspan="10" class="p-5 text-center text-muted">
                             <i class="bi bi-calendar-x fs-1 text-muted opacity-50 mb-2"></i>
                             <h6 class="fw-bold text-dark mt-2">No Bookings Found</h6>
                             <p class="small text-muted mb-3">
@@ -527,108 +579,145 @@
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header text-white" style="background: linear-gradient(135deg, #18442a 0%, #0d2818 100%);">
                 <div>
-                    <span class="badge bg-white bg-opacity-20 text-white mb-1" id="modalRefBadge">Booking Ref #BK-0</span>
+                    <span class="badge text-white mb-1 rounded-pill px-3 py-1" id="modalRefBadge" style="background-color: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);">Booking Ref #BK-0</span>
                     <h5 class="modal-title fw-bold" id="bookingDetailModalLabel">Customer Booking Details</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="row g-4 mb-4">
-                    <!-- Left: Customer & Service Profile -->
-                    <div class="col-md-6 border-end">
-                        <h6 class="fw-bold text-dark mb-3">
-                            <i class="bi bi-person-circle text-success me-1"></i> Customer Profile
-                        </h6>
-                        <table class="table table-sm table-borderless small mb-0">
-                            <tr>
-                                <td class="text-muted" style="width: 130px;">Customer Name:</td>
-                                <td class="fw-bold text-dark" id="modalCustomerName">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Phone Number:</td>
-                                <td class="fw-bold font-monospace" id="modalCustomerPhone">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Property Address:</td>
-                                <td class="fw-medium text-dark" id="modalCustomerAddress">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Garden Size:</td>
-                                <td class="fw-medium text-dark" id="modalGardenSize">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Submitted On:</td>
-                                <td class="text-muted" id="modalSubmittedAt">-</td>
-                            </tr>
-                        </table>
-                    </div>
+                <form id="modalStatusUpdateForm" method="POST" action="">
+                    @csrf
+                    @method('PATCH')
+                    <div class="row g-4 mb-4">
+                        <!-- Left: Customer & Service Profile -->
+                        <div class="col-md-5 border-end">
+                            <h6 class="fw-bold text-dark mb-3">
+                                <i class="bi bi-person-circle text-success me-1"></i> Customer Profile
+                            </h6>
+                            <table class="table table-sm table-borderless small mb-3">
+                                <tr>
+                                    <td class="text-muted" style="width: 125px;">Customer Name:</td>
+                                    <td class="fw-bold text-dark" id="modalCustomerName">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Phone Number:</td>
+                                    <td class="fw-bold font-monospace" id="modalCustomerPhone">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Property Address:</td>
+                                    <td class="fw-medium text-dark" id="modalCustomerAddress">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Garden Size:</td>
+                                    <td class="fw-bold text-success" id="modalGardenSize">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Preferred Date:</td>
+                                    <td class="fw-bold text-dark" id="modalPreferredDate">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Submitted On:</td>
+                                    <td class="text-muted" id="modalSubmittedAt">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Current Status:</td>
+                                    <td id="modalCurrentStatusBadge">-</td>
+                                </tr>
+                            </table>
 
-                    <!-- Right: Service & Schedule Details -->
-                    <div class="col-md-6">
-                        <h6 class="fw-bold text-dark mb-3">
-                            <i class="bi bi-flower1 text-success me-1"></i> Service Specifications
-                        </h6>
-                        <table class="table table-sm table-borderless small mb-0">
-                            <tr>
-                                <td class="text-muted" style="width: 130px;">Service Name:</td>
-                                <td class="fw-bold text-success" id="modalServiceName">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Preferred Date:</td>
-                                <td class="fw-bold text-dark" id="modalPreferredDate">-</td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">Current Status:</td>
-                                <td id="modalCurrentStatusBadge">-</td>
-                            </tr>
-                        </table>
-
-                        <div class="mt-3 p-3 bg-light rounded-3 border">
-                            <strong class="d-block small text-dark mb-1">
-                                <i class="bi bi-chat-left-text text-muted me-1"></i> Special Instructions:
-                            </strong>
-                            <p class="small text-muted mb-0" id="modalSpecialNotes">No special instructions provided.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Admin Status Update Section -->
-                <div class="p-3 bg-light border rounded-3">
-                    <h6 class="fw-bold text-dark mb-2">
-                        <i class="bi bi-pencil-square text-primary me-1"></i> Update Booking Status &amp; Admin Notes
-                    </h6>
-                    <form id="modalStatusUpdateForm" method="POST" action="">
-                        @csrf
-                        @method('PATCH')
-                        <div class="row g-2 align-items-center">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-semibold text-dark">Change Status</label>
-                                <select name="status" class="form-select" id="modalStatusSelect" required>
-                                    <option value="Pending">Pending</option>
-                                    <option value="Accepted">Accepted</option>
-                                    <option value="in_progress">In Progress</option>
-                                    <option value="Completed">Completed</option>
-                                    <option value="Rejected">Rejected</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold text-dark">Admin Internal Notes (Optional)</label>
-                                <input type="text" name="admin_notes" class="form-control" placeholder="e.g. Assigned to John; visited at 10 AM..." id="modalAdminNotes">
-                            </div>
-                            <div class="col-md-2 d-flex align-items-end">
-                                <button type="submit" class="btn btn-saas-green w-100 py-2 mt-auto">
-                                    <i class="bi bi-check-lg"></i> Save
-                                </button>
+                            <div class="p-3 bg-light rounded-3 border">
+                                <strong class="d-block small text-dark mb-1">
+                                    <i class="bi bi-chat-left-text text-muted me-1"></i> Special Instructions:
+                                </strong>
+                                <p class="small text-muted mb-0" id="modalSpecialNotes">No special instructions provided.</p>
                             </div>
                         </div>
-                    </form>
-                </div>
+
+                        <!-- Right: Itemized Services & Quotation Editor -->
+                        <div class="col-md-7">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <h6 class="fw-bold text-dark mb-0">
+                                    <i class="bi bi-flower1 text-success me-1"></i> Services &amp; Quotation Management
+                                </h6>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill" id="modalServiceCountBadge">1 Service</span>
+                            </div>
+
+                            <!-- Itemized Services Breakdown with Editable Quote Inputs -->
+                            <div class="border rounded-3 overflow-hidden mb-3">
+                                <div class="bg-light px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                                    <span class="small fw-bold text-dark">Selected Service</span>
+                                    <span class="small fw-bold text-dark">Quoted Price (₹)</span>
+                                </div>
+                                <div class="p-2 px-3 bg-white" id="modalServicesBreakdown">
+                                    <!-- Populated via JS -->
+                                </div>
+                                <div class="bg-success bg-opacity-10 px-3 py-2 border-top d-flex justify-content-between align-items-center gap-3">
+                                    <div>
+                                        <span class="small fw-bold text-dark d-block">Total Quotation (₹)</span>
+                                        <small class="text-muted" id="modalQuotationHint" style="font-size: 0.72rem;">Calculated from services or customize</small>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-warning text-dark d-none" id="modalInspectionPill">Price on Inspection</span>
+                                        <div class="input-group input-group-sm" style="width: 145px;">
+                                            <span class="input-group-text bg-white fw-bold text-success">₹</span>
+                                            <input type="number" step="0.01" min="0" name="total_amount" id="modalTotalAmountInput"
+                                                   class="form-control fw-bold text-end text-success" placeholder="0.00">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status & Admin Notes Controls -->
+                            <div class="p-3 bg-light border rounded-3">
+                                <h6 class="fw-bold text-dark mb-2 small">
+                                    <i class="bi bi-pencil-square text-primary me-1"></i> Confirm / Modify Quotation &amp; Status
+                                </h6>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold text-dark">Booking Status</label>
+                                        <select name="status" class="form-select form-select-sm" id="modalStatusSelect" required>
+                                            <option value="Pending">Pending</option>
+                                            <option value="Accepted">Accepted</option>
+                                            <option value="in_progress">In Progress</option>
+                                            <option value="Completed">Completed</option>
+                                            <option value="Rejected">Rejected</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label small fw-semibold text-dark">Admin Notes</label>
+                                        <input type="text" name="admin_notes" class="form-control form-control-sm" placeholder="Inspection notes or quote remarks..." id="modalAdminNotes">
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <button type="submit" class="btn btn-saas-green btn-sm w-100 py-1">
+                                            <i class="bi bi-check2-circle me-1"></i> Save Quote
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+    function formatModalInr(amount) {
+        const num = Number(amount) || 0;
+        const hasDecimals = num % 1 !== 0;
+        return '₹' + num.toLocaleString('en-IN', {
+            minimumFractionDigits: hasDecimals ? 2 : 0,
+            maximumFractionDigits: hasDecimals ? 2 : 0
+        });
+    }
+
+    function escapeModalHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
     function openBookingDetailModal(booking) {
         document.getElementById('modalRefBadge').innerText = 'Booking Ref #BK-' + booking.id;
         document.getElementById('modalCustomerName').innerText = booking.customer_name;
@@ -637,18 +726,82 @@
             ' <a href="https://wa.me/' + booking.phone_number.replace(/[^0-9]/g, '') + '" target="_blank" class="ms-1 text-success"><i class="bi bi-whatsapp"></i></a>';
         document.getElementById('modalCustomerAddress').innerText = booking.address;
         
-        let sizeFormatted = booking.garden_size;
-        if (sizeFormatted === 'small') sizeFormatted = 'Small (< 500 sq ft)';
-        else if (sizeFormatted === 'medium') sizeFormatted = 'Medium (500 - 2,000 sq ft)';
-        else if (sizeFormatted === 'large') sizeFormatted = 'Large (> 2,000 sq ft)';
-        else if (sizeFormatted === 'commercial') sizeFormatted = 'Commercial / Institutional';
+        let sizeFormatted = booking.formatted_garden_size || booking.garden_size;
+        if (!booking.formatted_garden_size) {
+            if (sizeFormatted === 'small') sizeFormatted = 'Small Garden (< 500 sq ft)';
+            else if (sizeFormatted === 'medium') sizeFormatted = 'Medium Garden (500 - 2,000 sq ft)';
+            else if (sizeFormatted === 'large') sizeFormatted = 'Large Garden / Estate (> 2,000 sq ft)';
+            else if (sizeFormatted === 'commercial') sizeFormatted = 'Commercial / Institutional Property';
+        }
         document.getElementById('modalGardenSize').innerText = sizeFormatted;
 
-        document.getElementById('modalServiceName').innerText = booking.service_name;
         document.getElementById('modalPreferredDate').innerText = booking.preferred_date ? booking.preferred_date.substring(0, 10) : 'N/A';
         document.getElementById('modalSubmittedAt').innerText = booking.created_at ? booking.created_at.substring(0, 10) : 'N/A';
         document.getElementById('modalSpecialNotes').innerText = booking.special_instructions || 'None provided.';
-        
+
+        // Populate itemized services breakdown & editable quotation inputs
+        const breakdownEl = document.getElementById('modalServicesBreakdown');
+        const countBadgeEl = document.getElementById('modalServiceCountBadge');
+        const totalInputEl = document.getElementById('modalTotalAmountInput');
+        const inspectionPillEl = document.getElementById('modalInspectionPill');
+        const quoteHintEl = document.getElementById('modalQuotationHint');
+
+        const servicesList = Array.isArray(booking.services) ? booking.services : [];
+        const isPendingInspection = Boolean(booking.is_pending_inspection);
+
+        if (servicesList.length > 0) {
+            countBadgeEl.innerText = servicesList.length + (servicesList.length === 1 ? ' Service' : ' Services');
+            breakdownEl.innerHTML = servicesList.map(svc => {
+                const isSvcInspection = svc.pivot && Boolean(svc.pivot.is_price_on_inspection);
+                const svcPrice = svc.pivot && svc.pivot.price !== undefined ? parseFloat(svc.pivot.price) : parseFloat(svc.price || 0);
+                const inputVal = isSvcInspection ? '' : svcPrice;
+                const badgeTag = isSvcInspection ? ' <span class="badge bg-warning bg-opacity-25 text-dark ms-1" style="font-size: 0.68rem;">Inspection</span>' : '';
+
+                return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom border-light gap-2">' +
+                    '<span class="small fw-medium text-dark"><i class="bi bi-check-circle-fill text-success me-1"></i>' + escapeModalHtml(svc.name) + badgeTag + '</span>' +
+                    '<div class="input-group input-group-sm" style="width: 130px;">' +
+                        '<span class="input-group-text bg-light text-muted">₹</span>' +
+                        '<input type="number" step="0.01" min="0" name="service_prices[' + svc.id + ']" value="' + inputVal + '" placeholder="Quote ₹" class="form-control text-end fw-semibold js-modal-svc-price-input">' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        } else {
+            countBadgeEl.innerText = '1 Service';
+            breakdownEl.innerHTML = '<div class="d-flex justify-content-between align-items-center py-2">' +
+                '<span class="small fw-medium text-dark"><i class="bi bi-check-circle-fill text-success me-1"></i>' + escapeModalHtml(booking.service_name || 'Garden Service') + '</span>' +
+                '<span class="small fw-semibold text-dark">' + (booking.formatted_total || formatModalInr(booking.total_amount_calc || booking.total_amount || 0)) + '</span>' +
+            '</div>';
+        }
+
+        if (isPendingInspection) {
+            inspectionPillEl.classList.remove('d-none');
+            totalInputEl.value = '';
+            totalInputEl.placeholder = 'Enter quote';
+            quoteHintEl.innerText = 'Awaiting inspection — enter service prices or final quotation';
+        } else {
+            inspectionPillEl.classList.add('d-none');
+            totalInputEl.value = parseFloat(booking.total_amount_calc || booking.total_amount || 0);
+            quoteHintEl.innerText = 'Calculated from services or modify custom quotation';
+        }
+
+        // Recalculate total automatically when admin edits individual service prices in modal
+        breakdownEl.querySelectorAll('.js-modal-svc-price-input').forEach(inp => {
+            inp.addEventListener('input', function () {
+                let sum = 0;
+                let anyFilled = false;
+                breakdownEl.querySelectorAll('.js-modal-svc-price-input').forEach(el => {
+                    if (el.value !== '') {
+                        anyFilled = true;
+                        sum += parseFloat(el.value || '0');
+                    }
+                });
+                if (anyFilled) {
+                    totalInputEl.value = Math.round(sum * 100) / 100;
+                    inspectionPillEl.classList.add('d-none');
+                }
+            });
+        });
+
         // Current status badge
         let badgeClass = 'badge-booking-pending';
         let displayStatus = booking.status;
@@ -671,8 +824,8 @@
         
         document.getElementById('modalCurrentStatusBadge').innerHTML = '<span class="' + badgeClass + '">' + iconHtml + ' ' + displayStatus + '</span>';
         
-        // Set update form action and values
-        document.getElementById('modalStatusUpdateForm').action = '/bookings/' + booking.id + '/status';
+        // Set update form action to unified quotation + status endpoint
+        document.getElementById('modalStatusUpdateForm').action = '/bookings/' + booking.id + '/quotation';
         let selectVal = booking.status;
         if (selectVal === 'Picked Up' || selectVal === 'picked_up' || selectVal === 'In Progress') {
             selectVal = 'in_progress';

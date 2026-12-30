@@ -24,6 +24,8 @@ class Maintenance extends Model
      */
     protected $fillable = [
         'garden_id',
+        'booking_id',
+        'assigned_to',
         'title',
         'category',
         'due_date',
@@ -47,6 +49,22 @@ class Maintenance extends Model
     public function garden(): BelongsTo
     {
         return $this->belongsTo(Garden::class);
+    }
+
+    /**
+     * Customer booking associated with this maintenance task (if scheduled from a booking).
+     */
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    /**
+     * Staff/Gardener user assigned to execute this maintenance task.
+     */
+    public function assignedStaff(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     /**

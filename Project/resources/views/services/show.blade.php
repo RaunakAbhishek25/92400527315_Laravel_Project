@@ -136,23 +136,25 @@
         }
 
         .btn-admin-login {
-            background-color: var(--forest-primary);
-            color: #ffffff !important;
-            padding: 0.55rem 1.35rem;
-            border-radius: 30px;
+            background-color: transparent;
+            color: var(--forest-primary) !important;
+            border: 1px solid var(--forest-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50rem;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.35rem;
             transition: all 0.2s ease;
             text-decoration: none;
         }
 
         .btn-admin-login:hover {
-            background-color: var(--forest-hover);
+            background-color: var(--forest-primary);
+            color: #ffffff !important;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(24, 68, 42, 0.25);
+            box-shadow: 0 4px 12px rgba(24, 68, 42, 0.2);
         }
 
         /* Hero / Header for Service Details */
@@ -542,7 +544,85 @@
             color: #ffffff;
             transform: translateY(-2px);
         }
+
+        /* Multi-Service Checkbox Picker & Price Summary */
+        .multi-svc-scroll {
+            max-height: 205px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .multi-svc-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid var(--sand-border);
+            border-radius: 10px;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            margin: 0;
+            user-select: none;
+        }
+
+        .multi-svc-option:hover {
+            border-color: #9ac5aa;
+            background-color: #f8fcf9;
+        }
+
+        .multi-svc-option.selected {
+            border-color: var(--forest-primary);
+            background-color: #edf7f0;
+            box-shadow: 0 2px 6px rgba(24, 68, 42, 0.08);
+        }
+
+        .multi-svc-checkbox:checked {
+            background-color: var(--forest-primary);
+            border-color: var(--forest-primary);
+        }
+
+        .multi-svc-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .multi-svc-price {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--forest-primary);
+            background-color: #eaf5ed;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .multi-svc-price.is-inspection {
+            font-size: 0.7rem;
+            color: #92400e;
+            background-color: #fef3c7;
+            border: 1px solid #fde68a;
+        }
+
+        .booking-price-summary {
+            background-color: var(--mint-soft);
+            border: 1px solid #cce3d3;
+            border-radius: 12px;
+            padding: 0.75rem 0.85rem;
+        }
+
+        .summary-line-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: #3b5043;
+            padding: 0.15rem 0;
+        }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
 
@@ -569,15 +649,18 @@
                 <li><a href="{{ route('home') }}#contact">Contact</a></li>
             </ul>
 
-            <!-- Admin Login Button -->
+            <!-- Account / Portal Action Buttons -->
             <div class="d-flex align-items-center gap-2">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="btn-admin-login">
-                        <i class="bi bi-speedometer2"></i> Admin Dashboard
+                    <a href="{{ route(Auth::user()->dashboardRouteName()) }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.86rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-speedometer2"></i> My Portal
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn-admin-login">
-                        <i class="bi bi-box-arrow-in-right"></i> Admin Login
+                    <a href="{{ route('register') }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.86rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-person-plus"></i> Register
+                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.86rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
                     </a>
                 @endauth
             </div>
@@ -608,6 +691,21 @@
                 </div>
             @endif
 
+            @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                        <strong>Please resolve the following booking errors:</strong>
+                    </div>
+                    <ul class="mb-0 small ps-4">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             <!-- Breadcrumbs -->
             <nav aria-label="breadcrumb" class="custom-breadcrumb">
                 <a href="{{ route('home') }}"><i class="bi bi-house-door me-1"></i> Home</a>
@@ -618,7 +716,7 @@
             </nav>
 
             <div class="row align-items-center g-4">
-                <div class="col-lg-8">
+                <div class="col-lg-8 gc-hero-enter gc-delay-1">
                     <!-- Category Badge -->
                     <span class="service-badge" style="background-color: {{ $service['icon_bg'] }}; color: {{ $service['icon_color'] }};">
                         <i class="bi {{ $service['icon'] }}"></i> {{ $service['category'] }}
@@ -657,7 +755,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-4 text-center text-lg-end d-none d-lg-block">
+                <div class="col-lg-4 text-center text-lg-end d-none d-lg-block gc-hero-enter gc-delay-3">
                     <div class="p-3 bg-white rounded-4 shadow-sm border border-light d-inline-block text-center" style="max-width: 280px;">
                         <div class="service-icon-wrapper mx-auto mb-2" style="width: 64px; height: 64px; font-size: 1.85rem; background-color: {{ $service['icon_bg'] }}; color: {{ $service['icon_color'] }};">
                             <i class="bi {{ $service['icon'] }}"></i>
@@ -787,7 +885,7 @@
                     <!-- Quick Booking Sidebar Box -->
                     <div class="sidebar-booking-card mb-4">
                         <div class="sidebar-booking-header">
-                            <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 mb-2 small">
+                            <span class="badge text-white rounded-pill px-3 py-1 mb-2 small" style="background-color: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);">
                                 <i class="bi bi-bookmark-star me-1"></i> Reserve Service
                             </span>
                             <h5 class="text-white fw-bold mb-1">Book {{ $service['name'] }}</h5>
@@ -795,36 +893,20 @@
                         </div>
 
                         <div class="p-4">
+                            @guest
+                                <div class="alert alert-success bg-success-subtle border-0 py-2 px-3 small rounded-3 mb-3">
+                                    <i class="bi bi-info-circle-fill me-1 text-success"></i>
+                                    <a href="{{ route('login') }}" class="fw-semibold text-success text-decoration-underline">Login</a> or
+                                    <a href="{{ route('register') }}" class="fw-semibold text-success text-decoration-underline">Register</a>
+                                    to track your booking status in your Customer Portal.
+                                </div>
+                            @endguest
+
                             <!-- Booking Form -->
                             <form id="sidebarBookingForm" method="POST" action="{{ route('bookings.store') }}" onsubmit="handleBookingSubmit(event)">
                                 @csrf
-                                <input type="hidden" name="service_name" value="{{ $service['name'] }}">
                                 
                                 <div id="sidebarAlertBox" class="d-none mb-3"></div>
-
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Your Full Name <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
-                                        <input type="text" name="customer_name" class="form-control border-start-0" placeholder="e.g. John Doe" required id="bookingName">
-                                    </div>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Phone / WhatsApp Number <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
-                                        <input type="tel" name="phone_number" class="form-control border-start-0" placeholder="+91 98765 43210" required id="bookingPhone">
-                                    </div>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-dark">Preferred Date <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-calendar3"></i></span>
-                                        <input type="date" name="preferred_date" class="form-control border-start-0" required id="bookingDate" min="{{ date('Y-m-d') }}">
-                                    </div>
-                                </div>
 
                                 <div class="mb-3">
                                     <label class="form-label small fw-semibold text-dark">Garden / Lawn Size <span class="text-danger">*</span></label>
@@ -834,6 +916,37 @@
                                         <option value="large">Large Garden / Estate (&gt; 2,000 sq ft)</option>
                                         <option value="commercial">Commercial / Institutional Property</option>
                                     </select>
+                                </div>
+
+                                @include('services._multi_service_selector', [
+                                    'prefix' => 'sidebar',
+                                    'bookableServices' => $bookableServices,
+                                    'currentServiceSlug' => $service['slug'],
+                                    'columns' => 1,
+                                ])
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-dark">Your Full Name <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                                        <input type="text" name="customer_name" value="{{ old('customer_name', Auth::user()?->name) }}" class="form-control border-start-0" placeholder="e.g. John Doe" required id="bookingName">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-dark">Phone / WhatsApp Number <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                                        <input type="tel" name="phone_number" value="{{ old('phone_number', Auth::user()?->phone) }}" class="form-control border-start-0" placeholder="+91 98765 43210" required id="bookingPhone">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-dark">Preferred Date <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-calendar3"></i></span>
+                                        <input type="date" name="preferred_date" class="form-control border-start-0" required id="bookingDate" min="{{ date('Y-m-d') }}">
+                                    </div>
                                 </div>
 
                                 <div class="mb-3">
@@ -960,28 +1073,39 @@
 
     <!-- Interactive Book This Service Modal -->
     <div class="modal fade" id="bookServiceModal" tabindex="-1" aria-labelledby="bookServiceModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--forest-primary) 0%, var(--forest-dark) 100%);">
                     <div>
                         <h5 class="modal-title fw-bold" id="bookServiceModalLabel">
-                            <i class="bi bi-calendar2-check me-2"></i> Book {{ $service['name'] }}
+                            <i class="bi bi-calendar2-check me-2"></i> Book Garden Services
                         </h5>
-                        <small class="text-white-50">Customized care for your outdoor space</small>
+                        <small class="text-white-50">Select one or multiple services for a single combined visit</small>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="modalBookingForm" method="POST" action="{{ route('bookings.store') }}" onsubmit="handleModalBookingSubmit(event)">
                         @csrf
-                        <input type="hidden" name="service_name" value="{{ $service['name'] }}">
 
                         <div id="modalAlertBox" class="d-none mb-3"></div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-dark">Selected Service</label>
-                            <input type="text" class="form-control bg-light" value="{{ $service['name'] }} ({{ $service['pricing_estimate'] }})" readonly>
+                            <label class="form-label small fw-semibold text-dark">Garden / Lawn Size <span class="text-danger">*</span></label>
+                            <select class="form-select" name="garden_size" id="modalSize" required>
+                                <option value="small">Small Garden (&lt; 500 sq ft)</option>
+                                <option value="medium" selected>Medium Garden (500 - 2,000 sq ft)</option>
+                                <option value="large">Large Garden / Estate (&gt; 2,000 sq ft)</option>
+                                <option value="commercial">Commercial / Institutional Property</option>
+                            </select>
                         </div>
+
+                        @include('services._multi_service_selector', [
+                            'prefix' => 'modal',
+                            'bookableServices' => $bookableServices,
+                            'currentServiceSlug' => $service['slug'],
+                            'columns' => 2,
+                        ])
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
@@ -1000,19 +1124,9 @@
                                 <input type="date" name="preferred_date" class="form-control" required id="modalDate" min="{{ date('Y-m-d') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold text-dark">Garden Size <span class="text-danger">*</span></label>
-                                <select class="form-select" name="garden_size" id="modalSize" required>
-                                    <option value="small">Small Garden</option>
-                                    <option value="medium" selected>Medium Garden</option>
-                                    <option value="large">Large Garden</option>
-                                    <option value="commercial">Commercial</option>
-                                </select>
+                                <label class="form-label small fw-semibold text-dark">Address / Location <span class="text-danger">*</span></label>
+                                <input type="text" name="address" class="form-control" placeholder="Street, City, Postal Code" required id="modalLocation">
                             </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold text-dark">Address / Location <span class="text-danger">*</span></label>
-                            <input type="text" name="address" class="form-control" placeholder="Street, City, Postal Code" required id="modalLocation">
                         </div>
 
                         <div class="mb-3">
@@ -1120,6 +1234,149 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        function formatInr(amount) {
+            const num = Number(amount) || 0;
+            const hasDecimals = num % 1 !== 0;
+            return '₹' + num.toLocaleString('en-IN', {
+                minimumFractionDigits: hasDecimals ? 2 : 0,
+                maximumFractionDigits: hasDecimals ? 2 : 0
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getServicePriceForSize(checkbox, gardenSize) {
+            const raw = checkbox.getAttribute('data-price-' + gardenSize);
+            if (gardenSize === 'commercial') {
+                if (raw === null || raw === '') {
+                    return null; // Price on Inspection
+                }
+            }
+            const parsed = parseFloat(raw);
+            if (!isNaN(parsed)) {
+                return parsed;
+            }
+            const base = parseFloat(checkbox.getAttribute('data-price-small') || checkbox.getAttribute('data-price') || '0');
+            if (gardenSize === 'medium') return Math.round(base * 1.5 * 100) / 100;
+            if (gardenSize === 'large') return Math.round(base * 2.0 * 100) / 100;
+            return base;
+        }
+
+        function getSizeTierLabel(gardenSize) {
+            switch (gardenSize) {
+                case 'small': return 'Small (1x Base)';
+                case 'medium': return 'Medium (1.5x)';
+                case 'large': return 'Large (2x)';
+                case 'commercial': return 'Inspection Quote';
+                default: return gardenSize;
+            }
+        }
+
+        function syncBookingSummary(form) {
+            if (!form) return 0;
+
+            const sizeSelect = form.querySelector('select[name="garden_size"]');
+            const gardenSize = sizeSelect ? sizeSelect.value : 'medium';
+            const checkboxes = form.querySelectorAll('.multi-svc-checkbox');
+            const badgeEl = form.querySelector('.js-selected-badge');
+            const tierBadgeEl = form.querySelector('.js-size-tier-badge');
+            const listEl = form.querySelector('.js-selected-list');
+            const totalLabelEl = form.querySelector('.js-total-label');
+            const totalEl = form.querySelector('.js-total-amount');
+            const inspectionNoteEl = form.querySelector('.js-inspection-note');
+
+            let selected = [];
+            let total = 0;
+            let hasInspectionService = false;
+
+            checkboxes.forEach(cb => {
+                const optionLabel = cb.closest('.multi-svc-option');
+                const optionPriceBadge = optionLabel ? optionLabel.querySelector('.js-option-price') : null;
+                const priceForSize = getServicePriceForSize(cb, gardenSize);
+
+                // Update every checkbox pill label to reflect current selected garden size
+                if (optionPriceBadge) {
+                    if (priceForSize === null) {
+                        optionPriceBadge.innerText = 'On Inspection';
+                        optionPriceBadge.classList.add('is-inspection');
+                    } else {
+                        optionPriceBadge.innerText = formatInr(priceForSize);
+                        optionPriceBadge.classList.remove('is-inspection');
+                    }
+                }
+
+                if (cb.checked) {
+                    if (optionLabel) optionLabel.classList.add('selected');
+                    const name = cb.getAttribute('data-name') || 'Service';
+                    if (priceForSize === null) {
+                        hasInspectionService = true;
+                    } else {
+                        total += priceForSize;
+                    }
+                    selected.push({ name, price: priceForSize });
+                } else {
+                    if (optionLabel) optionLabel.classList.remove('selected');
+                }
+            });
+
+            if (tierBadgeEl) {
+                tierBadgeEl.innerText = getSizeTierLabel(gardenSize);
+            }
+
+            if (badgeEl) {
+                badgeEl.innerText = selected.length + ' Selected';
+                badgeEl.className = selected.length > 0
+                    ? 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill js-selected-badge'
+                    : 'badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill js-selected-badge';
+            }
+
+            if (listEl) {
+                if (selected.length === 0) {
+                    listEl.innerHTML = '<div class="text-danger small fst-italic py-1"><i class="bi bi-exclamation-circle me-1"></i>Please select at least one service.</div>';
+                } else {
+                    listEl.innerHTML = selected.map(item =>
+                        '<div class="summary-line-item">' +
+                            '<span><i class="bi bi-check2 text-success me-1"></i>' + escapeHtml(item.name) + '</span>' +
+                            (item.price === null
+                                ? '<span class="badge bg-warning bg-opacity-25 text-dark border border-warning border-opacity-50" style="font-size: 0.7rem;">Price on Inspection</span>'
+                                : '<span class="fw-semibold text-dark">' + formatInr(item.price) + '</span>') +
+                        '</div>'
+                    ).join('');
+                }
+            }
+
+            if (totalLabelEl && totalEl) {
+                if (selected.length > 0 && hasInspectionService) {
+                    totalLabelEl.innerText = 'Quotation';
+                    totalEl.innerText = 'Price on Inspection';
+                    totalEl.className = 'fw-bold text-warning-emphasis fs-6 js-total-amount';
+                    if (inspectionNoteEl) inspectionNoteEl.classList.remove('d-none');
+                } else {
+                    totalLabelEl.innerText = 'Total Amount';
+                    totalEl.innerText = formatInr(total);
+                    totalEl.className = 'fw-bold text-success fs-5 js-total-amount';
+                    if (inspectionNoteEl) inspectionNoteEl.classList.add('d-none');
+                }
+            }
+
+            return selected.length;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('#sidebarBookingForm, #modalBookingForm').forEach(form => {
+                syncBookingSummary(form);
+                form.addEventListener('change', function (e) {
+                    if (e.target && (e.target.classList.contains('multi-svc-checkbox') || e.target.name === 'garden_size')) {
+                        syncBookingSummary(form);
+                    }
+                });
+            });
+        });
+
         function showSuccessToast(title, message) {
             const toastEl = document.getElementById('bookingToast');
             const titleEl = document.getElementById('toastTitle');
@@ -1135,6 +1392,13 @@
         async function submitBookingForm(form, submitBtn, alertBox, modalInstance = null) {
             alertBox.className = 'd-none';
             alertBox.innerHTML = '';
+
+            const selectedCount = syncBookingSummary(form);
+            if (selectedCount === 0) {
+                alertBox.className = 'alert alert-danger py-2 px-3 small rounded-3';
+                alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> Please select at least one garden service to submit your booking.';
+                return;
+            }
 
             const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
@@ -1156,10 +1420,11 @@
 
                 if (response.ok && data.success) {
                     form.reset();
+                    syncBookingSummary(form);
                     if (modalInstance) {
                         modalInstance.hide();
                     }
-                    showSuccessToast('Booking Confirmed! (Ref #' + data.booking_id + ')', data.message);
+                    showSuccessToast('Booking Confirmed! (Ref #' + data.booking_id + ' • ' + (data.formatted_total || '') + ')', data.message);
                 } else {
                     let errorMessage = data.message || 'Validation error. Please check all fields.';
                     if (data.errors) {
@@ -1194,6 +1459,44 @@
             const modalInstance = bootstrap.Modal.getInstance(modalEl);
             submitBookingForm(form, btn, alertBox, modalInstance);
         }
+
+        // Scroll reveal & navbar shadow + live price change pulse
+        (function () {
+            const navbar = document.querySelector('.landing-navbar');
+            window.addEventListener('scroll', () => {
+                if (navbar) navbar.classList.toggle('is-scrolled', window.scrollY > 18);
+            }, { passive: true });
+
+            if ('IntersectionObserver' in window) {
+                const cards = document.querySelectorAll('.feature-pillar-box, .benefit-card, .workflow-step-card, .sidebar-booking-card');
+                if (cards.length) {
+                    document.documentElement.classList.add('gc-anim-ready');
+                    cards.forEach((el, i) => {
+                        el.classList.add('gc-reveal');
+                        el.style.setProperty('--gc-delay', ((i % 4) * 65) + 'ms');
+                    });
+                    const obs = new IntersectionObserver((entries, o) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                o.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.1 });
+                    cards.forEach((el) => obs.observe(el));
+                }
+            }
+
+            document.querySelectorAll('select[name="garden_size"], input[name="service_ids[]"]').forEach((input) => {
+                input.addEventListener('change', () => {
+                    document.querySelectorAll('.booking-price-summary strong, [id$="TotalAmount"]').forEach((el) => {
+                        el.classList.remove('gc-price-pulse');
+                        void el.offsetWidth;
+                        el.classList.add('gc-price-pulse');
+                    });
+                });
+            });
+        })();
     </script>
 </body>
 </html>

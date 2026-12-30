@@ -89,6 +89,7 @@
                     <th style="width: 45px;" class="ps-4">#</th>
                     <th>Maintenance Task</th>
                     <th>Target Garden</th>
+                    <th>Assigned Staff</th>
                     <th>Category</th>
                     <th>Due Date</th>
                     <th>Priority</th>
@@ -101,7 +102,12 @@
                     <tr>
                         <td class="ps-4 text-muted">{{ $index + 1 }}</td>
                         <td>
-                            <div class="fw-bold text-dark">{{ $task->title }}</div>
+                            <div class="fw-bold text-dark">
+                                {{ $task->title }}
+                                @if($task->booking_id)
+                                    <a href="{{ route('bookings.show', $task->booking_id) }}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle text-decoration-none ms-1" style="font-size: 0.7rem;">#BK-{{ $task->booking_id }}</a>
+                                @endif
+                            </div>
                             @if($task->notes)
                                 <small class="text-muted">{{ Str::limit($task->notes, 60) }}</small>
                             @endif
@@ -110,6 +116,13 @@
                             <span class="fw-semibold" style="color: var(--primary-green);">
                                 {{ $task->garden->name ?? 'Garden Property' }}
                             </span>
+                        </td>
+                        <td>
+                            @if($task->assignedStaff)
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $task->assignedStaff->name }}</span>
+                            @else
+                                <span class="text-muted small">Unassigned</span>
+                            @endif
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border">{{ $task->category }}</span>
@@ -154,7 +167,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="p-5 text-center text-muted">
+                        <td colspan="9" class="p-5 text-center text-muted">
                             <i class="bi bi-calendar-check fs-1 text-muted opacity-50 mb-2"></i>
                             <h6 class="fw-bold text-dark mt-2">No Maintenance Schedules Logged</h6>
                             <p class="small text-muted mb-3">Keep your gardens healthy by scheduling pruning, watering, or fertilizer checks.</p>
@@ -208,6 +221,26 @@
                         @error('garden_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Assign Staff / Gardener</label>
+                        <select name="assigned_to" class="form-select @error('assigned_to') is-invalid @enderror">
+                            <option value="">-- Unassigned --</option>
+                            @foreach(($staffUsers ?? collect()) as $staff)
+                                <option value="{{ $staff->id }}" {{ old('assigned_to') == $staff->id ? 'selected' : '' }}>
+                                    {{ $staff->name }} ({{ $staff->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('assigned_to')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if(($staffUsers ?? collect())->isEmpty())
+                            <small class="text-muted d-block mt-1">
+                                No staff members yet. <a href="{{ route('admin.staff.index') }}" class="text-success fw-semibold">Add Staff</a>
+                            </small>
+                        @endif
                     </div>
 
                     <div class="row g-2 mb-3">

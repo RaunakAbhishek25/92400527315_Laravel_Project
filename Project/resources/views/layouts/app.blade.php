@@ -19,6 +19,7 @@
 
     <!-- GardenCare Custom Stylesheet -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
     @stack('styles')
 </head>
 <body>
@@ -32,7 +33,7 @@
         <div>
             <!-- Brand Logo & Mobile Close Button -->
             <div class="d-flex align-items-center justify-content-between">
-                <a href="{{ route('dashboard') }}" class="sidebar-brand p-0 mb-3">
+                <a href="{{ Auth::check() ? route(Auth::user()->dashboardRouteName()) : route('home') }}" class="sidebar-brand p-0 mb-3">
                     <div class="brand-leaf-icon">
                         <!-- Custom Stylized Leaf inside Emerald Circle matching Mockup -->
                         <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
@@ -63,59 +64,105 @@
                 </button>
             </div>
 
-            <!-- Navigation Links (Matching Mockup) -->
+            <!-- Navigation Links (Role-Aware RBAC) -->
             <ul class="sidebar-nav mt-3">
+                @if(Auth::user()?->isAdmin())
+                    <li>
+                        <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                <polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('gardens.index') }}" class="nav-link {{ request()->routeIs('gardens.*') ? 'active' : '' }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="8"/>
+                                <path d="M5 19L19 5"/>
+                                <circle cx="18" cy="6" r="1.5" fill="currentColor"/>
+                            </svg>
+                            <span>Gardens</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('maintenance.index') }}" class="nav-link {{ request()->routeIs('maintenance.*') ? 'active' : '' }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                            <span>Maintenance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.staff.index') }}" class="nav-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
+                            <i class="bi bi-people"></i>
+                            <span>Staff</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('bookings.index') }}" class="nav-link {{ request()->routeIs('bookings.*') ? 'active' : '' }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                                <path d="m9 16 2 2 4-4"/>
+                            </svg>
+                            <span>Bookings</span>
+                            @php
+                                $sidebarPendingCount = \App\Models\Booking::where('status', 'Pending')->count();
+                            @endphp
+                            @if($sidebarPendingCount > 0)
+                                <span class="badge bg-warning text-dark ms-auto py-1 px-2 rounded-pill font-monospace" style="font-size: 0.72rem;">{{ $sidebarPendingCount }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('pricing.index') }}" class="nav-link {{ request()->routeIs('pricing.*') ? 'active' : '' }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 3h12"/>
+                                <path d="M6 8h12"/>
+                                <path d="m6 13 8.5 8"/>
+                                <path d="M6 13h3"/>
+                                <path d="M9 13c6.667 0 6.667-10 0-10"/>
+                            </svg>
+                            <span>Service Pricing</span>
+                        </a>
+                    </li>
+                @elseif(Auth::user()?->isCustomer())
+                    <li>
+                        <a href="{{ route('customer.dashboard') }}" class="nav-link {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-house-door"></i>
+                            <span>Customer Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('customer.bookings.index') }}" class="nav-link {{ request()->routeIs('customer.bookings.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>My Bookings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('customer.history') }}" class="nav-link {{ request()->routeIs('customer.history') ? 'active' : '' }}">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Booking History</span>
+                        </a>
+                    </li>
+                @elseif(Auth::user()?->isStaff())
+                    <li>
+                        <a href="{{ route('staff.tasks.index') }}" class="nav-link {{ request()->routeIs('staff.tasks.*') ? 'active' : '' }}">
+                            <i class="bi bi-wrench-adjustable"></i>
+                            <span>Assigned Tasks</span>
+                        </a>
+                    </li>
+                @endif
                 <li>
-                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <!-- House / Home Icon -->
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            <polyline points="9 22 9 12 15 12 15 22"/>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('gardens.index') }}" class="nav-link {{ request()->routeIs('gardens.*') ? 'active' : '' }}">
-                        <!-- Stylized Compass Leaf Icon for Gardens -->
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="8"/>
-                            <path d="M5 19L19 5"/>
-                            <circle cx="18" cy="6" r="1.5" fill="currentColor"/>
-                        </svg>
-                        <span>Gardens</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('maintenance.index') }}" class="nav-link {{ request()->routeIs('maintenance.*') ? 'active' : '' }}">
-                        <!-- Wrench Tool Icon -->
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                        </svg>
-                        <span>Maintenance</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('bookings.index') }}" class="nav-link {{ request()->routeIs('bookings.*') ? 'active' : '' }}">
-                        <!-- Calendar / Booking Check Icon -->
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                            <line x1="16" y1="2" x2="16" y2="6"/>
-                            <line x1="8" y1="2" x2="8" y2="6"/>
-                            <line x1="3" y1="10" x2="21" y2="10"/>
-                            <path d="m9 16 2 2 4-4"/>
-                        </svg>
-                        <span>Bookings</span>
-                        @php
-                            $sidebarPendingCount = \App\Models\Booking::where('status', 'Pending')->count();
-                        @endphp
-                        @if($sidebarPendingCount > 0)
-                            <span class="badge bg-warning text-dark ms-auto py-1 px-2 rounded-pill font-monospace" style="font-size: 0.72rem;">{{ $sidebarPendingCount }}</span>
-                        @endif
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link {{ request()->is('profile*') ? 'active' : '' }}" data-bs-toggle="modal" data-bs-target="#adminProfileModal">
+                    @if(Auth::user()?->isCustomer())
+                        <a href="{{ route('customer.profile.edit') }}" class="nav-link {{ request()->routeIs('customer.profile.*') ? 'active' : '' }}">
+                    @else
+                        <a href="#" class="nav-link {{ request()->is('profile*') ? 'active' : '' }}" data-bs-toggle="modal" data-bs-target="#adminProfileModal">
+                    @endif
                         <!-- User / Profile Icon -->
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -199,21 +246,29 @@
                     <i class="bi bi-list fs-5"></i>
                 </button>
 
-                <!-- Search Input Bar -->
-                <!-- Search Input Bar (Matching Mockup "Search anything...") -->
-                <form action="{{ route('gardens.index') }}" method="GET" class="top-search-form position-relative">
-                    <i class="bi bi-search search-icon-pos"></i>
-                    <input type="text"
-                           name="search"
-                           value="{{ request()->query('search') }}"
-                           class="form-control search-input-pill"
-                           placeholder="Search anything...">
-                </form>
+                <!-- Search Input Bar (Admin Only) -->
+                @if(Auth::user()?->isAdmin())
+                    <form action="{{ route('gardens.index') }}" method="GET" class="top-search-form position-relative">
+                        <i class="bi bi-search search-icon-pos"></i>
+                        <input type="text"
+                               name="search"
+                               value="{{ request()->query('search') }}"
+                               class="form-control search-input-pill"
+                               placeholder="Search anything...">
+                    </form>
+                @else
+                    <div class="d-none d-sm-flex align-items-center gap-2 text-muted small fw-semibold">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                            {{ Auth::user()?->role_label ?? 'Account Portal' }}
+                        </span>
+                    </div>
+                @endif
             </div>
 
             <!-- User Top Right Actions -->
             <div class="top-user-actions">
-                <!-- Notification Bell Dropdown -->
+                <!-- Notification Bell Dropdown (Admin Only) -->
+                @if(Auth::user()?->isAdmin())
                 <div class="dropdown notification-dropdown">
                     <button class="notification-bell-btn"
                             id="notificationDropdownBtn"
@@ -327,8 +382,9 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
-                <!-- Admin Profile Pill & Dropdown -->
+                <!-- User Profile Pill & Dropdown -->
                 <div class="dropdown">
                     <div class="admin-profile-pill d-flex align-items-center" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer; gap: 0.55rem;">
                         <div class="admin-avatar">
@@ -401,7 +457,9 @@
                 </div>
             @endif
 
-            @yield('content')
+            <div class="gc-page-enter">
+                @yield('content')
+            </div>
         </main>
     </div>
 </div>
@@ -453,7 +511,7 @@
                     <span class="profile-badge-leaf">
                         <i class="bi bi-shield-check"></i>
                     </span>
-                    <span class="profile-banner-title" id="profileModalTitle">Administrator Profile</span>
+                    <span class="profile-banner-title" id="profileModalTitle">{{ Auth::user()?->role_label ?? 'Account' }} Profile</span>
                 </div>
 
                 <!-- Single Clear Close Icon in Top-Right Corner (Requirement 6) -->
@@ -481,7 +539,7 @@
 
                     <div class="profile-tags-row d-flex align-items-center justify-content-center gap-2 flex-wrap">
                         <span class="profile-role-pill">
-                            <i class="bi bi-award-fill me-1"></i> System Administrator
+                            <i class="bi bi-award-fill me-1"></i> {{ Auth::user()?->role_label ?? 'Authenticated User' }}
                         </span>
                         <span class="profile-status-pill">
                             <span class="profile-dot-pulse"></span> Active Session
@@ -569,13 +627,13 @@
                             <div class="col-sm-6">
                                 <div class="profile-data-box">
                                     <span class="profile-data-label"><i class="bi bi-shield-check me-1"></i> Privilege Scope</span>
-                                    <span class="profile-data-val">Super Administrator</span>
+                                    <span class="profile-data-val">{{ Auth::user()?->role_label ?? 'Standard Access' }}</span>
                                 </div>
                             </div>
                             <div class="col-sm-6">
                                 <div class="profile-data-box">
-                                    <span class="profile-data-label"><i class="bi bi-laptop me-1"></i> Environment</span>
-                                    <span class="profile-data-val">Laragon Local</span>
+                                    <span class="profile-data-label"><i class="bi bi-laptop me-1"></i> Application Mode</span>
+                                    <span class="profile-data-val">{{ ucfirst((string) config('app.env', 'production')) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -584,7 +642,11 @@
 
                 <!-- Footer / Action Area (Requirement 9 & 4) -->
                 <div class="profile-modal-footer mt-4 pt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    @if(\Illuminate\Support\Facades\Route::has('profile.edit') || \Illuminate\Support\Facades\Route::has('profile.update'))
+                    @if(Auth::user()?->isCustomer())
+                        <a href="{{ route('customer.profile.edit') }}" class="btn btn-profile-edit">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                        </a>
+                    @elseif(\Illuminate\Support\Facades\Route::has('profile.edit') || \Illuminate\Support\Facades\Route::has('profile.update'))
                         <a href="{{ route('profile.edit') }}" class="btn btn-profile-edit">
                             <i class="bi bi-pencil-square me-1"></i> Edit Profile
                         </a>

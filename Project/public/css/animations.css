@@ -1,0 +1,206 @@
+/* ==========================================================================
+   GardenCare Botanical UI Animations & Micro-Interactions
+   ========================================================================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+@keyframes gcFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gcScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes gcFloatSlow {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes gcPricePulse {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Navbar Scroll Shadow */
+.landing-navbar {
+    transition: box-shadow 0.3s ease, background-color 0.3s ease, padding 0.3s ease;
+}
+
+.landing-navbar.is-scrolled {
+    box-shadow: 0 8px 28px rgba(15, 45, 27, 0.08);
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+}
+
+/* Hero Stagger Entrance */
+.gc-hero-enter {
+    animation: gcFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gc-delay-1 { animation-delay: 0.06s; }
+.gc-delay-2 { animation-delay: 0.14s; }
+.gc-delay-3 { animation-delay: 0.22s; }
+.gc-delay-4 { animation-delay: 0.30s; }
+.gc-delay-5 { animation-delay: 0.38s; }
+
+/* Gentle Botanical Float */
+.gc-float-slow {
+    animation: gcFloatSlow 6s ease-in-out infinite;
+}
+
+/* Scroll Reveal (Progressive Enhancement — only hides once JS sets .gc-anim-ready) */
+.gc-anim-ready .gc-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--gc-delay, 0ms);
+}
+
+.gc-anim-ready .gc-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Interactive Card & Button Polish */
+.service-row-card,
+.featured-garden-card,
+.advantage-card,
+.feature-pillar-box,
+.benefit-card,
+.workflow-step-card,
+.card-saas {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.25s ease;
+}
+
+.service-row-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(24, 68, 42, 0.10);
+}
+
+.service-row-card .service-arrow-circle {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.25s ease,
+                color 0.25s ease;
+}
+
+.service-row-card:hover .service-arrow-circle {
+    transform: translateX(4px);
+}
+
+.featured-garden-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 32px rgba(24, 68, 42, 0.12);
+}
+
+.featured-card-img-holder img,
+.service-image-container img,
+.about-visual-box img,
+.hero-visual-frame img {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.featured-garden-card:hover .featured-card-img-holder img {
+    transform: scale(1.06);
+}
+
+.service-image-container:hover img {
+    transform: scale(1.03);
+}
+
+.advantage-card:hover,
+.feature-pillar-box:hover,
+.benefit-card:hover,
+.workflow-step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(24, 68, 42, 0.08);
+}
+
+.btn-hero-solid,
+.btn-hero-outline,
+.btn-admin-login,
+.btn-saas-green {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-hero-solid:active,
+.btn-admin-login:active,
+.btn-saas-green:active {
+    transform: scale(0.98);
+}
+
+.gc-price-pulse {
+    animation: gcPricePulse 0.35s ease;
+}
+
+/* Dashboard & Portal Transitions */
+.gc-page-enter {
+    animation: gcFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sidebar-nav .nav-link {
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-nav .nav-link:hover {
+    transform: translateX(4px);
+}
+
+/* Auth Split & Recovery Cards */
+.login-master-card,
+.auth-split-card,
+.recovery-card {
+    animation: gcScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.corner-leaf {
+    animation: gcFloatSlow 7s ease-in-out infinite;
+}
+
+/* Respect Reduced Motion Accessibility Preference */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .gc-anim-ready .gc-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

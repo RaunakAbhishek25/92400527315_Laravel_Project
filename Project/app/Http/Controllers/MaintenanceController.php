@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Garden;
 use App\Models\Maintenance;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MaintenanceController extends Controller
@@ -15,8 +17,11 @@ class MaintenanceController extends Controller
      */
     public function index(): View
     {
+        $this->authorize('viewAny', Maintenance::class);
+
         $gardens = Garden::all();
-        $tasks = Maintenance::with('garden')->latest()->get();
+        $staffUsers = User::where('role', User::ROLE_STAFF)->orderBy('name')->get();
+        $tasks = Maintenance::with(['garden', 'assignedStaff'])->latest()->get();
 
         $totalCount = $tasks->count();
         $pendingCount = $tasks->where('status', 'Pending')->count();
@@ -25,6 +30,7 @@ class MaintenanceController extends Controller
 
         return view('maintenance.index', compact(
             'gardens',
+            'staffUsers',
             'tasks',
             'totalCount',
             'pendingCount',
@@ -38,14 +44,21 @@ class MaintenanceController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Maintenance::class);
+
         $validated = $request->validate([
-            'garden_id' => ['required', 'exists:gardens,id'],
-            'title'     => ['required', 'string', 'max:255'],
-            'category'  => ['required', 'string'],
-            'due_date'  => ['nullable', 'date'],
-            'priority'  => ['required', 'in:High,Medium,Low'],
-            'status'    => ['required', 'in:Pending,In Progress,Completed'],
-            'notes'     => ['nullable', 'string', 'max:1000'],
+            'garden_id' => ['required', 'integer', 'exists:gardens,id'],
+            'assigned_to' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', User::ROLE_STAFF),
+            ],
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:100'],
+            'due_date' => ['nullable', 'date'],
+            'priority' => ['required', 'in:High,Medium,Low'],
+            'status' => ['required', 'in:Pending,In Progress,Completed'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         Maintenance::create($validated);
@@ -56,16 +69,21 @@ class MaintenanceController extends Controller
     }
 
     /**
-     * Update task status (e.g., mark as Completed).
+     * Update task status with strict validation and authorization.
      */
     public function updateStatus(Request $request, Maintenance $maintenance): RedirectResponse
     {
-        $newStatus = $request->input('status', 'Completed');
-        $maintenance->update(['status' => $newStatus]);
+        $this->authorize('update', $maintenance);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:Pending,In Progress,Completed'],
+        ]);
+
+        $maintenance->update(['status' => $validated['status']]);
 
         return redirect()
             ->route('maintenance.index')
-            ->with('success', 'Task "' . $maintenance->title . '" marked as ' . $newStatus . '!');
+            ->with('success', 'Task "' . $maintenance->title . '" marked as ' . $validated['status'] . '!');
     }
 
     /**
@@ -73,6 +91,8 @@ class MaintenanceController extends Controller
      */
     public function destroy(Maintenance $maintenance): RedirectResponse
     {
+        $this->authorize('delete', $maintenance);
+
         $taskTitle = $maintenance->title;
         $maintenance->delete();
 

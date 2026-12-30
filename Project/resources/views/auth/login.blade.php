@@ -14,6 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 
     <style>
         :root {
@@ -733,11 +734,19 @@
 
             <!-- Form Heading Area -->
             <div class="form-heading-area">
-                <h2 class="form-heading-title">Admin Login</h2>
-                <p class="form-heading-sub">Access your dashboard</p>
+                <h2 class="form-heading-title">Portal Login</h2>
+                <span class="visually-hidden">Admin Login</span>
+                <p class="form-heading-sub">Access your dashboard (Admin, Customer, or Staff)</p>
             </div>
 
-            <!-- Validation Error Alert -->
+            <!-- Validation / Status Alerts -->
+            @if (session('status') || session('success'))
+                <div class="alert alert-success py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <div>{{ session('status') ?? session('success') }}</div>
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="alert">
                     <i class="bi bi-exclamation-triangle-fill text-danger"></i>
@@ -758,7 +767,7 @@
                                id="emailInput"
                                name="email"
                                class="input-custom @error('email') is-invalid @enderror"
-                               value="{{ old('email', 'admin@example.com') }}"
+                               value="{{ old('email') }}"
                                placeholder="Enter your email address"
                                required
                                autofocus>
@@ -774,8 +783,8 @@
                                id="passwordInput"
                                name="password"
                                class="input-custom @error('password') is-invalid @enderror"
-                               value="admin123"
                                placeholder="Enter your password"
+                               autocomplete="current-password"
                                required>
                         <button type="button" class="btn-toggle-eye" id="togglePasswordBtn" title="Toggle password visibility">
                             <i class="bi bi-eye" id="togglePasswordIcon"></i>
@@ -786,11 +795,11 @@
                 <!-- Remember Me & Forgot Password -->
                 <div class="remember-forgot-row">
                     <label class="custom-checkbox-label" for="rememberMe">
-                        <input type="checkbox" name="remember" id="rememberMe" class="custom-checkbox" checked>
+                        <input type="checkbox" name="remember" id="rememberMe" class="custom-checkbox" {{ old('remember') ? 'checked' : '' }}>
                         <span>Remember me</span>
                     </label>
 
-                    <a href="javascript:void(0)" onclick="showForgotInfo()" class="forgot-pass-link">
+                    <a href="{{ route('password.request') }}" class="forgot-pass-link">
                         Forgot password?
                     </a>
                 </div>
@@ -818,9 +827,10 @@
                 &copy; 2026 GardenCare. All rights reserved.
             </p>
 
-            <!-- College Demo Helper Pill (Click to auto-fill) -->
-            <div class="demo-pill-hint" onclick="fillAdminCredentials()" title="Click to fill default admin credentials">
-                <i class="bi bi-key-fill me-1"></i> Demo: <strong>admin@gardencare.com</strong> &bull; <strong>admin123</strong>
+            <!-- Customer Registration Link -->
+            <div class="text-center mt-3 mb-1">
+                <span class="small text-muted">New customer?</span>
+                <a href="{{ route('register') }}" class="forgot-pass-link ms-1">Create Customer Account</a>
             </div>
 
             <!-- Back to Public Site Link -->
@@ -832,9 +842,8 @@
         </div>
     </div>
 
-    <!-- Script for Eye Password Toggle & Demo Credentials -->
+    <!-- Script for Eye Password Toggle -->
     <script>
-        // Password Visibility Toggle
         const toggleBtn = document.getElementById('togglePasswordBtn');
         const passInput = document.getElementById('passwordInput');
         const eyeIcon = document.getElementById('togglePasswordIcon');
@@ -846,17 +855,6 @@
                 eyeIcon.classList.toggle('bi-eye', !isPassword);
                 eyeIcon.classList.toggle('bi-eye-slash', isPassword);
             });
-        }
-
-        // Demo Helper: Auto fill credentials
-        function fillAdminCredentials() {
-            document.getElementById('emailInput').value = 'admin@gardencare.com';
-            document.getElementById('passwordInput').value = 'admin123';
-        }
-
-        // Forgot password dialog
-        function showForgotInfo() {
-            alert("Default Administrator Account:\n\nEmail: admin@gardencare.com\nPassword: admin123\n\nFor production resets, please contact the GardenCare database administrator.");
         }
     </script>
 </body>

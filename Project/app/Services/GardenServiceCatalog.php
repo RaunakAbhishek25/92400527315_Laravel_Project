@@ -40,7 +40,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => '1 – 2 Hours',
                 'recommended_frequency' => 'Bi-weekly or Monthly',
-                'pricing_estimate' => 'Starting from $49 / session',
+                'price' => 499.00,
+                'pricing_estimate' => '₹499 / session',
             ],
             'watering-management' => [
                 'id' => 2,
@@ -70,7 +71,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => '2 – 3 Hours',
                 'recommended_frequency' => 'Seasonal setup with monthly checkups',
-                'pricing_estimate' => 'Starting from $65 / audit & tune-up',
+                'price' => 649.00,
+                'pricing_estimate' => '₹649 / audit & tune-up',
             ],
             'pruning-and-trimming' => [
                 'id' => 3,
@@ -100,7 +102,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => '2 – 4 Hours',
                 'recommended_frequency' => 'Every 4 to 8 Weeks',
-                'pricing_estimate' => 'Starting from $79 / session',
+                'price' => 799.00,
+                'pricing_estimate' => '₹799 / session',
             ],
             'lawn-maintenance' => [
                 'id' => 4,
@@ -130,7 +133,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => '1.5 – 3 Hours',
                 'recommended_frequency' => 'Weekly or Bi-weekly',
-                'pricing_estimate' => 'Starting from $55 / visit',
+                'price' => 549.00,
+                'pricing_estimate' => '₹549 / visit',
             ],
             'garden-cleaning' => [
                 'id' => 5,
@@ -160,7 +164,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => '2 – 4 Hours',
                 'recommended_frequency' => 'Monthly or Seasonal Changeover',
-                'pricing_estimate' => 'Starting from $60 / cleanup',
+                'price' => 599.00,
+                'pricing_estimate' => '₹599 / cleanup',
             ],
             'seasonal-garden-care' => [
                 'id' => 6,
@@ -190,7 +195,8 @@ class GardenServiceCatalog
                 ],
                 'estimated_duration' => 'Full Day or Seasonal Package',
                 'recommended_frequency' => 'Quarterly Seasonal Transition',
-                'pricing_estimate' => 'Starting from $99 / seasonal package',
+                'price' => 999.00,
+                'pricing_estimate' => '₹999 / seasonal package',
             ],
         ];
     }

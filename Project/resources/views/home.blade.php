@@ -137,23 +137,25 @@
         }
 
         .btn-admin-login {
-            background-color: var(--forest-primary);
-            color: #ffffff !important;
-            padding: 0.55rem 1.35rem;
-            border-radius: 30px;
+            background-color: transparent;
+            color: var(--forest-primary) !important;
+            border: 1px solid var(--forest-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50rem;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.35rem;
             transition: all 0.2s ease;
             text-decoration: none;
         }
 
         .btn-admin-login:hover {
-            background-color: var(--forest-hover);
+            background-color: var(--forest-primary);
+            color: #ffffff !important;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(24, 68, 42, 0.25);
+            box-shadow: 0 4px 12px rgba(24, 68, 42, 0.2);
         }
 
         /* Hero Section */
@@ -545,6 +547,7 @@
             transform: translateY(-2px);
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
 
@@ -571,11 +574,20 @@
                 <li><a href="#contact">Contact</a></li>
             </ul>
 
-            <!-- Admin Login Button + Mobile Toggle (Responsive Mobile Design) -->
+            <!-- Account / Portal Action Buttons (Responsive Mobile Design) -->
             <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('dashboard') }}" class="btn-admin-login">
-                    <i class="bi bi-person-fill"></i> <span class="d-none d-sm-inline">Admin </span>Login
-                </a>
+                @auth
+                    <a href="{{ route(Auth::user()->dashboardRouteName()) }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.88rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-speedometer2"></i> <span class="d-none d-sm-inline">My </span>Portal
+                    </a>
+                @else
+                    <a href="{{ route('register') }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-none d-sm-inline-flex align-items-center gap-1" style="font-size: 0.88rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-person-plus"></i> Register
+                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.88rem; border-color: var(--forest-primary); color: var(--forest-primary);">
+                        <i class="bi bi-person-fill"></i> <span class="d-none d-sm-inline">Login</span><span class="visually-hidden">Admin Login</span><span class="d-inline d-sm-none">Login</span>
+                    </a>
+                @endauth
                 <button class="btn btn-outline-success navbar-toggler d-lg-none border-0 fs-3 p-1 text-success" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavOffcanvas" aria-controls="mobileNavOffcanvas" aria-label="Toggle navigation">
                     <i class="bi bi-list"></i>
                 </button>
@@ -604,9 +616,18 @@
             </ul>
 
             <div class="border-top pt-4">
-                <a href="{{ route('dashboard') }}" class="btn btn-hero-solid w-100 justify-content-center py-2 mb-2">
-                    <i class="bi bi-shield-lock me-1"></i> Admin Portal
-                </a>
+                @auth
+                    <a href="{{ route(Auth::user()->dashboardRouteName()) }}" class="btn btn-hero-solid w-100 justify-content-center py-2 mb-2">
+                        <i class="bi bi-speedometer2 me-1"></i> My Portal
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-hero-solid w-100 justify-content-center py-2 mb-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Account Login
+                    </a>
+                    <a href="{{ route('register') }}" class="btn btn-outline-success w-100 justify-content-center py-2 mb-2 rounded-pill fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i> Customer Register
+                    </a>
+                @endauth
                 <p class="small text-muted text-center mb-0">&copy; {{ date('Y') }} GardenCare System</p>
             </div>
         </div>
@@ -617,13 +638,13 @@
         <div class="container">
             <div class="row align-items-center g-5">
                 <div class="col-lg-7">
-                    <span class="hero-pretitle">Welcome to GardenCare</span>
-                    <h1 class="hero-headline">Grow a Greener,<br>Happier Garden</h1>
-                    <p class="hero-desc">
+                    <span class="hero-pretitle gc-hero-enter gc-delay-1">Welcome to GardenCare</span>
+                    <h1 class="hero-headline gc-hero-enter gc-delay-2">Grow a Greener,<br>Happier Garden</h1>
+                    <p class="hero-desc gc-hero-enter gc-delay-3">
                         Thoughtful garden care, beautiful green spaces, and smarter garden management — all in one place.
                     </p>
 
-                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                    <div class="d-flex flex-wrap gap-3 align-items-center gc-hero-enter gc-delay-4">
                         <a href="#gardens" class="btn-hero-solid">
                             <i class="bi bi-flower1"></i> Explore Our Gardens <i class="bi bi-arrow-right"></i>
                         </a>
@@ -633,7 +654,7 @@
                     </div>
 
                     <!-- 3 Feature Badges -->
-                    <div class="hero-features-row">
+                    <div class="hero-features-row gc-hero-enter gc-delay-5">
                         <div class="hero-feature-item">
                             <div class="hero-feature-icon"><i class="bi bi-flower2"></i></div>
                             <div class="hero-feature-text">
@@ -659,14 +680,14 @@
                 </div>
 
                 <!-- Right Pergola Garden Landscape Art -->
-                <div class="col-lg-5">
+                <div class="col-lg-5 gc-hero-enter gc-delay-3">
                     <div class="hero-visual-frame">
                         <img src="{{ asset('images/hero-botanical-sanctuary.jpg') }}" 
                              alt="Botanical Landscape Sanctuary - Pergola and Garden Pathway" 
                              class="hero-visual-img"
                              loading="eager">
                         <div class="hero-visual-overlay">
-                            <div class="hero-visual-badge">
+                            <div class="hero-visual-badge gc-float-slow">
                                 <i class="bi bi-flower2"></i> Botanical Sanctuary
                             </div>
                             <h4 class="fw-bold mb-1 text-white" style="font-family: var(--font-heading); font-size: 1.6rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5);">Botanical Landscape Sanctuary</h4>
@@ -1030,5 +1051,41 @@
 
     <!-- Bootstrap 5.3.3 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const navbar = document.querySelector('.landing-navbar');
+            const handleScroll = () => {
+                if (navbar) {
+                    navbar.classList.toggle('is-scrolled', window.scrollY > 18);
+                }
+            };
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            handleScroll();
+
+            if (!('IntersectionObserver' in window)) return;
+
+            const targets = document.querySelectorAll(
+                '#about .about-visual-box, #about .col-lg-6:last-child, .service-row-card, .featured-garden-card, .advantage-card, #contact form'
+            );
+            if (!targets.length) return;
+
+            document.documentElement.classList.add('gc-anim-ready');
+            targets.forEach((el, idx) => {
+                el.classList.add('gc-reveal');
+                el.style.setProperty('--gc-delay', ((idx % 4) * 70) + 'ms');
+            });
+
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+            targets.forEach((el) => observer.observe(el));
+        })();
+    </script>
 </body>
 </html>
